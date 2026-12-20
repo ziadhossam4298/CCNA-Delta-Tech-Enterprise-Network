@@ -1,0 +1,124 @@
+Building configuration...
+
+Current configuration : 1927 bytes
+!
+version 12.4
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+no service password-encryption
+!
+hostname HQ1_R
+!
+!
+!
+enable secret 5 $1$mERr$xJHQRNhFVIv9kJMIo1vzh/
+!
+!
+ip dhcp excluded-address 10.10.0.1 10.10.0.4
+!
+ip dhcp pool 1
+ network 10.10.0.0 255.255.255.128
+ default-router 10.10.0.1
+ dns-server 10.10.0.226
+!
+!
+!
+no ip cef
+no ipv6 cef
+!
+!
+!
+username hossam secret 5 $1$mERr$xJHQRNhFVIv9kJMIo1vzh/
+username shawky secret 5 $1$mERr$xJHQRNhFVIv9kJMIo1vzh/
+username ziad privilege 15 secret 5 $1$mERr$xJHQRNhFVIv9kJMIo1vzh/
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+ip domain-name cisco.com
+!
+!
+spanning-tree mode pvst
+!
+!
+!
+!
+!
+!
+interface FastEthernet0/0
+ ip address 200.1.1.2 255.255.255.252
+ ip nat outside
+ duplex auto
+ speed auto
+ no cdp enable
+!
+interface FastEthernet0/1
+ ip address 10.10.0.2 255.255.255.128
+ ip ospf priority 200
+ ip nat inside
+ duplex auto
+ speed auto
+ standby 5 ip 10.10.0.1
+ standby 5 priority 110
+ standby 5 preempt
+!
+interface Ethernet0/0/0
+ ip address 10.10.1.1 255.255.255.252
+ ip ospf priority 200
+ duplex auto
+ speed auto
+!
+interface Ethernet0/1/0
+ ip address 10.10.0.225 255.255.255.224
+ ip nat inside
+ duplex auto
+ speed auto
+!
+interface Vlan1
+ no ip address
+!
+router ospf 1
+ log-adjacency-changes
+ network 10.10.0.224 0.0.0.31 area 0
+ network 10.10.1.0 0.0.0.3 area 0
+ network 10.10.0.0 0.0.0.127 area 0
+ network 200.1.1.0 0.0.0.3 area 0
+!
+ip nat pool HQ_Users 200.1.1.11 200.1.1.14 netmask 255.255.255.128
+ip nat inside source static 10.10.0.226 200.1.1.10 
+ip classless
+ip route 0.0.0.0 0.0.0.0 200.1.1.1 
+!
+ip flow-export version 9
+!
+!
+access-list 10 permit 10.10.0.0 0.0.0.127
+access-list 1 permit 10.10.0.0 0.0.0.127
+!
+!
+!
+!
+!
+!
+line con 0
+!
+line aux 0
+!
+line vty 0 4
+ access-class 10 in
+ login local
+ transport input ssh
+!
+!
+ntp authentication-key 432006 md5 081B454F0D395144405B5C52 7
+ntp authenticate
+ntp trusted-key 432006
+ntp server 10.10.0.226 key 432006
+!
+end
